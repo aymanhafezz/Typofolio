@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "headers": [{"source": "/(.*)", "headers": [{"key": "Permissions-Policy", "value": "local-fonts=(self)"}]}]
+}
