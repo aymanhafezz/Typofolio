@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src blob: data:; img-src data:">
+<title>Typefolio • Local font studio</title>
+<style>
+/* Theme and controls */
+:root{--paper:#f7f7f3;--card:#fff;--ink:#1c1c24;--soft:#62626a;--line:#dededb;--accent:#4536c6;--tint:#edebff;--pad:clamp(14px,3.8vw,76px);color-scheme:light}
+:root.dark{--paper:#15151a;--card:#212128;--ink:#f6f6fc;--soft:#b6b6c4;--line:#41414a;--accent:#bdb4ff;--tint:#343054;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;min-width:0;padding:8px 11px;accent-color:var(--accent)}
+button,select,input[type=range],input[type=color]{cursor:pointer}button{font-weight:550;transition:background .18s,transform .18s,border-color .18s}
+button:hover,select:hover{border-color:var(--accent);color:var(--accent)}button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #8881ff;outline-offset:2px}
+.primary,.primary:hover{background:#4536c6;color:white;border-color:transparent;padding:13px 20px}.primary:hover{background:#30239e}
+.active,button[aria-pressed=true],.badge.on{background:var(--tint);color:var(--accent);border-color:transparent}
+.flex,header,nav,footer,.line,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow{flex:1;min-width:0}
+header,nav,main,#status{padding-inline:var(--pad)}header{min-height:72px}header button,.plain{border-color:transparent;background:transparent}
+.logo{font:bold 24px/1 system-ui;letter-spacing:-1px;display:flex;align-items:center;gap:10px;margin-inline-end:auto}
+.logo i{background:#4536c6;color:white;border-radius:11px;font:bold 28px/38px Georgia;text-align:center;width:38px}
+.hero{margin:4px var(--pad) 22px;background:#e9e7fb;color:#191831;border-radius:22px;position:relative;overflow:hidden;padding:clamp(26px,3.6vw,64px);isolation:isolate}
+.hero p{font-size:16px;margin:10px 0 23px;max-width:58%}h1{font:normal clamp(42px,5vw,90px)/1.07 Georgia,serif;letter-spacing:-.055em;margin:12px 0}
+[dir=rtl] h1{font-family:Tahoma;letter-spacing:0;line-height:1.4;font-size:clamp(32px,4vw,64px)}
+.kicker,.tag{font:bold 11px/1.4 system-ui;letter-spacing:1.6px;text-transform:uppercase;color:#493db1}[dir=rtl] *{letter-spacing:normal}
+.art{position:absolute;inset-inline-end:4%;top:0;width:36%;height:100%;z-index:-1;direction:ltr}
+.sheet{width:64%;height:115%;position:absolute;top:14%;left:19%;background:#c0bafb;border-radius:14px;transform:rotate(-16deg);box-shadow:0 8px 28px #28145120}
+.sheet:nth-child(2){background:#fbf8ef;transform:rotate(-4deg);left:25%}.sheet:last-child{background:#4939cb;transform:rotate(10deg);left:32%;top:12%;color:white;padding:6%;display:flex;flex-direction:column;justify-content:flex-start}
+.sheet span{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff70;padding-bottom:10px;font:12px monospace}
+.sheet b{font:normal clamp(72px,9vw,152px)/1.18 Georgia;letter-spacing:-.09em;text-align:center}.sheet em{font:clamp(30px,4vw,67px)/1.25 Tahoma;text-align:center;border-top:1px solid #ffffff70}
+nav{position:sticky;top:0;z-index:3;background:var(--card);border-block:1px solid var(--line);padding-block:12px;box-shadow:0 3px 10px #1111}
+.tools{width:100%}.field{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding-inline:10px;flex:1;min-width:0}.field input{border:0;width:100%;padding-inline:4px;background:transparent}.field:focus-within{border-color:var(--accent)}.field input:focus{outline:none}
+.tag{color:var(--soft);letter-spacing:.5px}#size{width:65px}#slider{width:12vw;padding:0}.group{display:flex;gap:2px;padding:3px;background:var(--paper);border-radius:10px}.group button{background:transparent;border:0;padding:6px 11px}.group .active{background:var(--card);color:var(--accent);box-shadow:0 1px 4px #1112}
+#status{padding-block:14px;color:var(--soft);font-size:13px}progress{height:6px;accent-color:var(--accent);width:120px}
+main{display:flex;align-items:flex-start;gap:24px;padding-bottom:90px}aside{width:218px;flex:none}aside select,aside button{display:block;width:100%;text-align:start;margin:4px 0}aside label{display:block;color:var(--soft);margin-top:16px}aside button{background:transparent;border-color:transparent}aside button span{float:inline-end;font-size:12px}
+h2,h3,p{margin:0}h2{font-size:20px}h3{font-size:15px}small,.muted{color:var(--soft)}hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+#grid{position:relative;margin-top:14px}.card,article{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;display:flex;flex-direction:column;transition:border-color .18s}
+.card{position:absolute}.card:hover{border-color:var(--accent)}.line,footer{padding:10px;flex-wrap:nowrap}.line{height:60px}.line button,footer button{font-size:12px;padding:6px}.line .grow{text-align:start;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.badge{font-size:11px;background:var(--paper);color:var(--soft);padding:3px 6px;border-radius:6px}
+.preview{background:var(--bg);color:var(--fg);flex:1;min-height:0;display:flex;flex-direction:column}
+.sample{flex:1;min-height:0;overflow:auto;padding:12px 16px;scrollbar-width:thin;overflow-wrap:anywhere;white-space:pre-wrap}
+.sample+.sample{border-top:1px solid #8884}.sample .tag{display:block;color:inherit;margin-bottom:6px}
+.na{display:block;border:1px dashed var(--line);border-radius:8px;font:italic 13px/1.6 system-ui;color:var(--soft);background:var(--paper);padding:9px}
+footer{overflow:auto;min-height:54px;scrollbar-width:thin}footer button{white-space:nowrap}footer{gap:4px}footer button{padding:6px 5px}.line .grow{flex:1 1 0}
+.skeleton{height:100%;background:linear-gradient(110deg,var(--paper) 35%,var(--line),var(--paper) 65%);background-size:250% 100%;animation:pulse 1.6s infinite}
+@keyframes pulse{to{background-position:-180% 0}}
+#empty{padding:42px 20px;border:1.5px dashed var(--line);border-radius:18px;text-align:center;margin-top:16px}#empty p{margin:8px auto 18px;color:var(--soft)}.drop{outline:4px dashed var(--accent);outline-offset:-6px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:22px;width:min(1150px,96vw);max-height:90dvh}
+dialog::backdrop{background:#100f245e;backdrop-filter:blur(4px)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#252334;color:white;padding:12px 18px;border-radius:10px;z-index:12}
+#compare{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(235px,1fr);gap:10px;overflow:auto}article .preview{min-height:300px}.mock{padding:5%;border-radius:12px;margin-block:16px;background:var(--bg);color:var(--fg);overflow-wrap:anywhere}
+.glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(65px,1fr));max-height:330px;overflow:auto}.glyphs div{text-align:center;border:1px solid var(--line);padding:8px;overflow:hidden}.glyphs small{display:block;font:11px monospace}
+#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}#controls :is(input,select){width:100%;height:42px;display:block}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left}
+[hidden]{display:none!important}
+@media(max-width:850px){aside{position:fixed;z-index:6;bottom:0;inset-inline:0;width:auto;border-radius:20px 20px 0 0;padding:20px;background:var(--card);box-shadow:0 -10px 60px #1114;max-height:78dvh;overflow:auto}header{padding-block:10px;gap:3px}header button{padding:6px;font-size:12px}.hero p{max-width:65%}.art{inset-inline-end:0}.tools{gap:4px}nav{font-size:12px}.tools button,.group button,nav select{padding:7px}.field{padding-inline:5px}#slider{width:16vw}}
+@media(max-width:620px){.logo{width:100%;font-size:20px}.hero p{max-width:100%;font-size:14px}.art{display:none}.hero{padding:22px}.tools:first-child .field{flex-basis:100%}.tools:nth-child(2) select{max-width:86px}nav{padding-block:7px;gap:5px}.group button{padding:6px}#size{width:56px}.line,footer{gap:4px}main{font-size:12px}h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- App shell -->
+<header><div class="logo" dir="ltr"><i>T</i>Typefolio</div>
+<button id="fav"></button><button id="compareBtn"></button><button id="pairBtn"></button>
+<button id="theme">◐</button><button id="locale"></button><button id="source">&lt;/&gt;</button></header>
+<section class="hero">
+<div class="kicker" data-t="Local type studio|استوديو الخطوط المحلي"></div>
+<h1 data-t="Find your type.|اختار خطّك"></h1>
+<p data-t="Explore your fonts in English and Arabic. Compare faces and build a pairing.|جرّب خطوطك بالعربي والإنجليزي وقارن بينها واختار توليفة لتصميمك."></p>
+<div class="flex"><button id="load" class="primary" data-t="↗  Load my device fonts|↗  تحميل خطوط جهازي"></button>
+<button id="import" data-t="＋  Add files|＋  إضافة ملفات"></button></div>
+<div style="margin-top:14px;font-size:12px" data-t="Allow font access when prompted. Everything stays on this device. No uploads or tracking.|اسمح للمتصفح بقراءة الخطوط عند الطلب. كل شيء على جهازك من غير رفع أو تتبع."></div>
+<div class="art" aria-hidden="true"><div class="sheet"></div><div class="sheet"></div><div class="sheet"><span>TYPEFOLIO <strong>01 / 02</strong></span><b>Aa</b><em>أ ب</em></div></div>
+<input type="file" hidden multiple accept=".ttf,.otf,.woff,.woff2" id="files">
+</section>
+<nav>
+<div class="tools"><label class="field">⌕ <input type="search" id="search" dir="auto"><small>/</small></label>
+<div id="views" class="group"></div><input id="slider" type="range" min="8" max="200"><input type="number" id="size" min="8" max="200">px
+<button id="styleBtn" data-t="Adjust|تنسيق"></button><button id="layout"></button></div>
+<div class="tools"><label class="field"><span class="tag">EN</span><input id="en" dir="ltr" lang="en"></label><label class="field"><span class="tag">AR</span><input id="ar" dir="rtl" lang="ar"></label><select id="preset"></select></div>
+</nav>
+<div id="status" class="flex"><span id="notice" role="status"></span><progress id="progress" hidden></progress><button id="scan" hidden></button></div>
+<main><aside id="filters"></aside><section class="grow">
+<div class="flex"><button id="filterBtn" data-t="☰  Filters|☰  الفلاتر"></button><h2 class="grow" id="count"></h2><select id="sort"></select></div>
+<div id="empty"></div><div id="grid"></div></section></main>
+<dialog id="modal"><div class="flex"><h2 class="grow" id="heading"></h2><button id="close">✕</button></div><hr><div id="panel"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+// State and localized UI helpers
+const $=id=>document.getElementById(id),root=document.documentElement,original='<!doctype html>\n'+root.outerHTML;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function read(k,d){try{return JSON.parse(localStorage.getItem('tf.'+k))??d}catch{return d}}
+function save(k,v){try{localStorage.setItem('tf.'+k,JSON.stringify(v))}catch{toast(t('Storage unavailable|التخزين غير متاح'))}}
+let rtl=read('rtl',false),dark=read('dark',matchMedia('(prefers-color-scheme:dark)').matches);
+const t=s=>s.split('|')[rtl?1:0]||s.split('|')[0],btn=(act,label,cls='')=>'<button class="'+cls+'" data-act="'+act+'">'+esc(label)+'</button>';
+const opts=(items,val)=>items.map(([k,s])=>'<option value="'+esc(k)+'" '+(String(k)===String(val)?'selected':'')+'>'+esc(s)+'</option>').join('');
+const sets=[['The quick brown fox jumps over the lazy dog 0123456789','نص تجريبي لعرض الخط العربي بشكل واضح وجميل ٠١٢٣٤٥٦٧٨٩'],['The Art of Type','فن الحروف'],['Every letter has a voice. Find the rhythm that brings your story to life.','لكل حرف صوت ولكل كلمة إيقاع يروي حكايتك بأسلوبك الخاص.'],['0123456789','٠١٢٣٤٥٦٧٨٩']];
+const roles=['Title|عنوان','Subtitle|فرعي','Body|متن'],scripts=['All fonts|كل الخطوط','Supports English|يدعم الإنجليزية','Supports Arabic|يدعم العربية','Supports both|يدعم اللغتين','English only|إنجليزي فقط','Arabic only|عربي فقط','Symbols / Other|رموز وأخرى'];
+const categories=['All categories|كل التصنيفات','Serif|سيريف','Sans-serif|سانس','Display|عرض','Handwriting|يدوي','Monospace|ثابت العرض','Naskh|نسخ','Kufi|كوفي','Thuluth|ثلث','Ruqah|رقعة','Modern Sans|عربي حديث','Unclassified|غير مصنف'];
+let config={size:36,weight:400,italic:false,spacing:0,height:1.35,align:'start',fg:'#191921',bg:'#ffffff'},mode=0,filter=0,category=0,weight=0,italic=false,list=false,onlyFav=false,sort=0,search='',busy='',message='',scanning=false;
+let fonts=[],results=[],byKey=new Map(),favorites=new Set(read('stars',[])),recent=read('recent',{}),compare=[],pair=[null,null,null],lang=0,custom=sets[0].slice(),timer,serial=0;
+const mobile=matchMedia('(max-width:850px)'),idle=()=>new Promise(r=>window.requestIdleCallback?requestIdleCallback(()=>r(),{timeout:60}):setTimeout(r,5));
+function toast(s){clearTimeout(timer);let el=$('toast');($('modal').open?$('modal'):document.body).append(el);el.textContent=s;el.hidden=false;timer=setTimeout(()=>el.hidden=true,2500)}
+function dialog(title,html){$('heading').textContent=title;$('panel').innerHTML=html;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
+function label(id,name){$(id).title=t(name);$(id).setAttribute('aria-label',t(name))}
+function paint(){root.classList.toggle('dark',dark);root.style.setProperty('--bg',config.bg);root.style.setProperty('--fg',config.fg)}
+function bar(){
+$('fav').textContent='♡ '+t('Favorites|المفضلة')+' '+favorites.size;$('fav').classList.toggle('active',onlyFav);
+$('compareBtn').textContent=t('Compare|مقارنة')+' '+compare.length+'/4';$('pairBtn').textContent=t('Pairing|توليفة')+' '+pair.filter(Boolean).length+'/3';
+$('layout').textContent=list?'▦':'☷';label('layout',list?'Grid view|شبكة':'List view|قائمة');
+$('views').innerHTML=['Both|الكل','English only|إنجليزي','Arabic only|عربي'].map((s,i)=>btn('view:'+i,t(s),mode===i?'active':'')).join('');
+}
+function translate(){
+root.dir=rtl?'rtl':'ltr';root.lang=rtl?'ar':'en';$('locale').textContent=rtl?'English':'العربية';
+document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+for(let [id,s] of Object.entries({theme:'Change theme|تغيير المظهر',source:'Full HTML source|الكود الكامل',en:'English sample|نص إنجليزي',ar:'Arabic sample|نص عربي',size:'Font size|حجم الخط',slider:'Font size|حجم الخط',preset:'Sample|نموذج',sort:'Sort by|ترتيب حسب',close:'Close|إغلاق',search:'Search fonts|ابحث عن خط'}))label(id,s);
+$('search').placeholder=$('search').title;
+$('preset').innerHTML=opts(['Pangram|نموذج','Title|عنوان','Paragraph|فقرة','Numbers|أرقام','Custom|مخصص'].map((s,i)=>[i,t(s)]),$('preset').value||0);
+$('sort').innerHTML=opts(['Name|الاسم','Family|العائلة','Script support|اللغة','Recently used|آخر استخدام'].map((s,i)=>[i,t(s)]),sort);
+$('load').disabled=!window.queryLocalFonts;bar();paint();refresh()
+}
+
+// IndexedDB keeps imported files separate from small coverage records.
+let db,cache=new Map(),storageFailed=false;
+const ready=new Promise(resolve=>{
+try{let r=indexedDB.open('typefolio-v5',1);
+r.onupgradeneeded=()=>['files','checks'].forEach(s=>r.result.createObjectStore(s));
+r.onsuccess=()=>{db=r.result;resolve()};r.onerror=r.onblocked=()=>{storageFailed=true;resolve()}}
+catch{storageFailed=true;resolve()}
+});
+async function io(store,op,...args){await ready;if(!db)return;
+return new Promise(resolve=>{try{let tx=db.transaction(store,op==='put'?'readwrite':'readonly'),q=tx.objectStore(store)[op](...args);tx.oncomplete=()=>resolve(q.result);tx.onabort=()=>{storageFailed=true;resolve()}}catch{storageFailed=true;resolve()}})}
+async function restore(){
+let [keys,values,files]=await Promise.all([io('checks','getAllKeys'),io('checks','getAll'),io('files','getAllKeys')]);
+if(keys&&values)keys.forEach((k,i)=>cache.set(k,values[i]));
+for(let k of files||[]){let d=JSON.parse(k);add(k,d[0].replace(/\.[^.]+$/,''),null)}
+refresh()
+}
+// Font metadata and import
+function describe(name){
+const s=name.toLowerCase(),n=s.replace(/[-_ ]/g,'');
+let w=+s.match(/[1-9]00/)?.[0]||(/thin|hairline/.test(n)?100:/extralight|ultralight/.test(n)?200:/light/.test(n)?300:/medium/.test(n)?500:/semi(bold)?|demi/.test(n)?600:/extrabold|ultrabold/.test(n)?800:/black|heavy/.test(n)?900:/bold/.test(n)?700:400);
+let cat=[/serif|georgia|times|garamond|baskerville|cambria|palatino|constantia|didot|bookman/,/sans|arial|helvetica|calibri|tahoma|verdana|segoe|roboto|inter|lato|aptos/,/display|impact|poster|decorative|stencil/,/script|hand|cursive|brush|comic|calligra/,/mono|courier|consolas|code|fixed/,/naskh|نسخ|amiri|traditionalarabic/,/kuf|كوف/,/thulu|ثلث/,/ruq|رقع|aref/,/cairo|tajawal|almarai|dubai|sansarabic|alexandria/];
+let cats=cat.flatMap((p,i)=>p.test(n)?[i+1]:[]);if(n.includes('sans'))cats=cats.filter(i=>i!==1);
+return {w,it:/italic|oblique|slant/i.test(name),cats:cats.length?cats:[11]}
+}
+function add(key,name,local){
+if(byKey.has(key))return;
+let family=local?.family||name.replace(/[-_ ]?(extra|semi|ultra|demi)?(bold|italic|regular|light|black|thin|medium|heavy|oblique|[1-9]00)+$/i,'')||name;
+let f={key,name,family,local,id:fonts.length,alias:'tf'+(++serial),lower:(name+' '+family).toLowerCase(),...describe(name+' '+(local?.style||'')),...cache.get(key)};
+byKey.set(key,f);fonts.push(f)
+}
+$('load').onclick=async()=>{
+try{let request=window.queryLocalFonts();message='';busy='Reading local fonts…|جاري قراءة الخطوط…';status();let data=await request;await boot;
+for(let i=0;i<data.length;i++){let d=data[i];add('local:'+d.postscriptName+':'+d.fullName,d.fullName||d.postscriptName,d);if(i%300===299)await idle()}
+if(!data.length)message='No fonts returned. Try adding files.|لم تظهر خطوط. جرّب إضافة ملفات.'}
+catch{message='Access denied or unavailable. Allow local fonts in site settings or add files.|الوصول غير متاح. اسمح بالخطوط من إعدادات الموقع أو أضف ملفات.'}
+finally{busy='';refresh()}
+};
+$('import').onclick=()=>$('files').click();
+$('files').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
+document.ondragover=e=>{e.preventDefault();document.body.classList.add('drop')};
+document.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drop')};
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove('drop');importFiles([...e.dataTransfer.files])};
+async function importFiles(files){await boot;let invalid=0;message='';
+for(let file of files){if(!/\.(ttf|otf|woff2?)$/i.test(file.name)){invalid++;continue}
+busy='Adding files…|جاري إضافة الملفات…';status();let key=JSON.stringify([file.name,file.size,file.lastModified]);let stored=await io('files','put',file,key);add(key,file.name.replace(/\.[^.]+$/,''),null);if(!stored)byKey.get(key).file=file}
+busy='';if(invalid)message='Choose TTF, OTF, WOFF or WOFF2.|اختار TTF أو OTF أو WOFF أو WOFF2.';refresh()}
+// Read Unicode cmap formats 4, 12 and 13. WOFF tables may use zlib.
+function readMetadata(f,buffer){
+try{
+let v=new DataView(buffer),u=p=>v.getUint16(p),l=p=>v.getUint32(p);
+if(![65536,0x4f54544f,0x74727565].includes(l(0)))return;
+let tables={};for(let i=0;i<u(4);i++){let p=12+i*16;tables[l(p)]=l(p+8)}
+let n=tables[0x6e616d65],os=tables[0x4f532f32],post=tables[0x706f7374];
+if(n&&!f.local){
+let names={};for(let i=0;i<u(n+2);i++){let p=n+6+i*12,id=u(p+6);
+if(![0,3].includes(u(p))||![1,4,16].includes(id)||(names[id]&&u(p+4)!==1033))continue;
+let start=n+u(n+4)+u(p+10);names[id]=new TextDecoder('utf-16be').decode(buffer.slice(start,start+u(p+8))).replace(/[\x00-\x1f]/g,'').trim()}
+f.family=names[16]||names[1]||f.family;f.name=names[4]||f.name;f.lower=(f.name+' '+f.family+' '+JSON.parse(f.key)[0]).toLowerCase();Object.assign(f,describe(f.name))
+}
+if(os){let w=u(os+4);if(w>=1&&w<=1000)f.w=w;f.it=!!(u(os+62)&513);
+let serif=v.getUint8(os+33);if(f.cats.includes(11)&&v.getUint8(os+32)===2&&serif>1)f.cats=[serif<=10?1:2]}
+if(post&&l(post+12))f.cats=[5];
+}catch{}
+}
+async function cmap(buffer){
+try{
+let v=new DataView(buffer),u=i=>v.getUint16(i),l=i=>v.getUint32(i),woff=l(0)===0x774f4646;
+if(![65536,0x4f54544f,0x74727565,0x774f4646].includes(l(0)))return;
+let off=0;
+for(let i=0;i<u(woff?12:4);i++){let p=(woff?44:12)+i*(woff?20:16);if(l(p)!==0x636d6170)continue;
+off=l(p+(woff?4:8));if(woff&&l(p+8)<l(p+12)){let stream=new Blob([buffer.slice(off,off+l(p+8))]).stream().pipeThrough(new DecompressionStream('deflate'));v=new DataView(await new Response(stream).arrayBuffer());off=0}break}
+if(u(off)!==0)return;
+let tables=[];
+for(let i=0;i<u(off+2);i++){
+let p=off+4+i*8,platform=u(p),encoding=u(p+2),a=off+l(p+4),fmt=u(a);
+if(platform!==0&&!(platform===3&&[0,1,10].includes(encoding)))continue;
+if(fmt===4){let n=u(a+6)/2,end=a+14,start=end+n*2+2;
+tables.push(c=>{if(c>=65535)return false;let lo=0,hi=n;
+while(lo<hi){let m=(lo+hi)>>1;if(u(end+2*m)<c)lo=m+1;else hi=m}
+if(lo===n)return false;let b=start+lo*2,s=u(b),d=u(b+n*2),r=b+n*4;
+if(c<s)return false;let g=u(r)?u(r+u(r)+(c-s)*2):c;return g&&((g+d)&65535)})}
+if(fmt===12||fmt===13)tables.push(c=>{let lo=0,hi=l(a+12)-1;while(lo<=hi){let m=(lo+hi)>>1,b=a+16+m*12;if(c<l(b))hi=m-1;else if(c>l(b+4))lo=m+1;else return l(b+8)+(fmt===12?c-l(b):0)}return false})
+}
+if(tables.length)return c=>{try{return tables.some(fn=>fn(c))}catch{return false}}
+}catch{return null}
+}
+// Two private fallback faces map all printable BMP characters to different advances.
+// A missing character changes width between probes even if generic fallbacks coincide.
+function probe(width){
+let tables={},make=(tag,len)=>{let b=new Uint8Array((len+3)&~3),v=new DataView(b.buffer);tables[tag]={b,len};return (i,...values)=>values.forEach((x,j)=>v.setUint16(i+j*2,x))};
+let h=make('head',54);h(0,1,0,1,0,0,0,0x5f0f,0x3cf5,3,1000);h(40,100,100,0,8,2,0,0);
+h=make('hhea',36);h(0,1,0,800,-200,0,width,0,0,100,1);h(34,2);
+h=make('maxp',32);h(0,1,0,2,4,1,0,0,1);
+h=make('OS/2',78);h(0,0,width,400,5);h(62,64,32,65534,800,-200,0,800,200);
+h=make('post',32);h(0,3);h=make('name',26);h(0,0,1,18,3,1,1033,1,8,0,84,101,115,116);
+h=make('hmtx',8);h(0,width,0,width,0);
+h=make('loca',6);h(0,0,0,11);h=make('glyf',22);h(0,1,0,0,100,100,3,0,0x3133,0x3523,0x6464,0x6400);
+let ranges=[[32,0x2fff],[0xe000,0xfffe],[65535,65535]],n=ranges.length,bytes=16+n*8+2*ranges.slice(0,2).reduce((s,[a,b])=>s+b-a+1,0);
+h=make('cmap',12+bytes);h(0,0,1,3,1,0,12,4,bytes,0,6,4,1,2);let x=28+n*8;
+ranges.forEach(([a,b],i)=>{let p=26+2*i;h(p,b);h(p+8,a);h(p+14,i===2?1:0);if(i!==2){h(p+20,x-p-20);for(let c=a;c<=b;c++,x+=2)h(x,1)}});
+let tags=Object.keys(tables).sort(),pos=12+tags.length*16,out=new Uint8Array(pos+tags.reduce((s,k)=>s+tables[k].b.length,0)),dv=new DataView(out.buffer);
+dv.setUint32(0,65536);[tags.length,128,3,tags.length*16-128].forEach((a,i)=>dv.setUint16(4+i*2,a));
+function sum(arr){let v=new DataView(arr.buffer),s=0;for(let j=0;j<arr.length;j+=4)s=(s+v.getUint32(j))>>>0;return s}
+let head;tags.forEach((k,i)=>{let p=12+16*i,{b,len}=tables[k];out.set([...k].map(c=>c.charCodeAt(0)),p);dv.setUint32(p+4,sum(b));dv.setUint32(p+8,pos);dv.setUint32(p+12,len);if(k==='head')head=pos;out.set(b,pos);pos+=b.length});
+dv.setUint32(head+8,0xb1b0afba-sum(out));return out.buffer
+}
+const ctx=document.createElement('canvas').getContext('2d');
+function measure(f,c){ctx.font='64px '+f;return ctx.measureText(c).width}
+const probes=Promise.all([2011,3017].map(async(w,i)=>{let face=await new FontFace('probe'+i,probe(w)).load();document.fonts.add(face)})).then(()=>true).catch(()=>false);
+const tests=['ABCabcgQ012','ابتثجحمنهويعل'];
+// Script detection: require 80% coverage, then validate every actual sample separately.
+async function detectScripts(f,buffer){
+readMetadata(f,buffer);let table=await cmap(buffer),guard=await probes,memo=new Map();
+f.table=table;
+f.has=c=>{
+if(memo.has(c))return memo.get(c);
+let cp=c.codePointAt(0),ok=false;
+if((!table||table(cp))&&cp>=32&&!/[\p{Cc}\p{Cf}\uFE00-\uFE0F]/u.test(c)){
+let a=f.alias+',',aa=measure(a+'monospace',c),bb=measure(a+'serif',c);
+let different=aa!==measure('monospace',c)||bb!==measure('serif',c);
+let p=guard&&measure('probe0',c)!==measure('probe1',c);
+ok=p?measure(a+'probe0',c)===measure(a+'probe1',c):aa===bb&&different;
+}
+memo.set(c,ok);return ok};
+if(f.mask===undefined){
+f.mask=tests.reduce((mask,s,i)=>mask|(([...s].filter(f.has).length>=s.length*.8)?1<<i:0),0);
+let meta={mask:f.mask,name:f.name,family:f.family,lower:f.lower,w:f.w,it:f.it,cats:f.cats};cache.set(f.key,meta);io('checks','put',meta,f.key)
+}}
+let active=0,pending=new Set(),resident=new Set(),pins=new Set(),visible=new Set();
+function queue(f){if(!f||f.face||f.error||f.loading)return;pending.add(f);pump()}
+function pump(){
+while(active<3&&pending.size){
+let f=pending.values().next().value;pending.delete(f);
+if(!visible.has(f)&&!pins.has(f)&&!scanning)continue;
+f.loading=true;active++;loadFace(f).finally(()=>{active--;f.loading=false;updateOne(f);status();pump()})
+}}
+async function loadFace(f){
+try{await idle();let blob=f.local?await f.local.blob():f.file||await io('files','get',f.key);
+let buf=await blob.arrayBuffer(),face=await new FontFace(f.alias,buf).load();
+document.fonts.add(face);await detectScripts(f,buf);f.face=face;resident.add(f);
+for(let old of resident){if(resident.size<=48)break;if(visible.has(old)||pins.has(old))continue;document.fonts.delete(old.face);resident.delete(old);old.face=old.has=old.table=null}
+}catch{f.error=true}
+}
+
+// Virtualized collection and filters
+let columns=1,stride=360,cardWidth=0,nodes=new Map(),frame,refreshTimer,stats=[0,0,0,0],errors=0;
+const matches=(m,k)=>!k||[false,m&1,m&2,m===3,m===1,m===2,m===0][k];
+function status(){
+let checked=stats.reduce((s,x)=>s+x,0),left=fonts.length-checked-errors;
+let note=busy||message||(!window.queryLocalFonts?'Use desktop Chrome or Edge for device fonts, or drop files here.|استخدم كروم أو إيدج على الكمبيوتر أو اسحب ملفات الخطوط هنا.':'');
+$('notice').textContent=[t(note),fonts.length?t('Analyzed|تم فحص')+' '+checked+' / '+fonts.length:'',errors?errors+t(' unreadable • try another file| تعذر قراءتها، جرّب ملفًا آخر'):'',storageFailed?t('Local saving unavailable|الحفظ المحلي غير متاح'):''].filter(Boolean).join(' · ');
+$('progress').hidden=!busy&&!left;$('progress').max=fonts.length||1;if(busy)$('progress').removeAttribute('value');else $('progress').value=checked+errors;
+$('scan').hidden=!left&&!scanning;$('scan').textContent=scanning?t('Pause|إيقاف مؤقت'):t('Analyze all|فحص الكل')
+}
+$('scan').onclick=async()=>{
+if(scanning){scanning=false;status();return}
+scanning=true;status();
+for(let f of fonts){if(!scanning)break;if(f.mask!==undefined||f.error)continue;queue(f);while(scanning&&(pending.has(f)||f.loading))await new Promise(r=>setTimeout(r,20))}
+scanning=false;refresh()
+};
+function filters(){
+let counters=[fonts.length,stats[1]+stats[3],stats[2]+stats[3],stats[3],stats[1],stats[2],stats[0]];
+$('filters').innerHTML='<div class="flex"><h3 class="grow">'+t('Language|اللغة')+'</h3><button style="width:auto" data-act="hide">✕</button></div>'+scripts.map((s,i)=>'<button data-act="filter:'+i+'" class="'+(i===filter?'active':'')+'"><span>'+counters[i]+'</span>'+t(s)+'</button>').join('')+'<hr><label>'+t('Category · estimated|التصنيف · تقديري')+'<select id="category">'+opts(categories.map((s,i)=>[i,t(s)]),category)+'</select></label><label>'+t('Face weight|وزن النسخة')+'<select id="weight">'+opts([[0,t('Any weight|كل الأوزان')],...Array.from({length:9},(_,i)=>[(i+1)*100,(i+1)*100])],weight)+'</select></label><label><input type="checkbox" id="italic" '+(italic?'checked':'')+'> '+t('Italic faces only|الخطوط المائلة فقط')+'</label><hr>'+btn('reset',t('Reset filters|مسح الفلاتر'))+btn('export',t('Export favorites ↓|تصدير المفضلة ↓'));
+$('category').onchange=e=>{category=+e.target.value;refresh()};$('weight').onchange=e=>{weight=+e.target.value;refresh()};$('italic').onchange=e=>{italic=e.target.checked;refresh()}
+}
+let order=[],orderLen=-1,orderSort=-1;
+function refresh(){
+stats=[0,0,0,0];errors=0;
+if(orderLen!==fonts.length||orderSort!==sort||sort===2){
+order=fonts.slice();orderLen=fonts.length;orderSort=sort;
+order.sort((a,b)=>(sort===3?(recent[b.key]||0)-(recent[a.key]||0):sort===2?(b.mask??-1)-(a.mask??-1):sort===1?a.family.localeCompare(b.family):0)||a.name.localeCompare(b.name))}
+results=order.filter(f=>{if(f.error)errors++;else if(f.mask!==undefined)stats[f.mask]++;
+return (!search||f.lower.includes(search))&&(!category||f.cats.includes(category))&&(!weight||f.w===weight)&&(!italic||f.it)&&(!onlyFav||favorites.has(f.key))&&matches(f.mask,mode)&&matches(f.mask,filter)});
+$('count').textContent=results.length.toLocaleString()+' '+t('fonts|خط');
+$('empty').hidden=!!results.length;
+if(!results.length)$('empty').innerHTML=fonts.length?'<h2>'+t('No matches yet|لا توجد نتائج حاليًا')+'</h2><p>'+t('Analyze all fonts for complete language results, or clear your filters.|افحص كل الخطوط لإكمال نتائج اللغة أو امسح الفلاتر.')+'</p>'+btn('reset',t('Clear filters|مسح الفلاتر')):'<h2>'+t('Your collection starts here|ابدأ مجموعة خطوطك')+'</h2><p>'+t('Drop font files anywhere on this page|اسحب ملفات الخطوط في أي مكان هنا')+' · TTF / OTF / WOFF / WOFF2</p>'+btn('add',t('Choose files|اختيار ملفات'));
+filters();bar();status();resizeGrid()
+}
+function resizeGrid(){
+let w=$('grid').clientWidth;
+columns=list?1:Math.min(4,Math.max(1,Math.floor((w+14)/370)));cardWidth=(w+14)/columns-14;
+stride=138+(mode?1:2)*Math.max(116,Math.min(410,Math.ceil(config.size*config.height)+58));
+$('grid').style.height=Math.ceil(results.length/columns)*stride+'px';render(true)
+}
+function render(force=false){
+let grid=$('grid'),top=grid.getBoundingClientRect().top,start=Math.max(0,Math.floor(-top/stride)-1)*columns,end=Math.min(results.length,(Math.ceil((innerHeight-top)/stride)+1)*columns);
+visible=new Set(results.slice(start,Math.max(start,end)));
+for(let [f,e] of nodes)if(!visible.has(f)){e.remove();nodes.delete(f)}
+for(let i=start;i<end;i++){
+let f=results[i],e=nodes.get(f),fresh=!e;
+if(fresh){e=document.createElement('div');e.className='card';e.tabIndex=0;e.setAttribute('aria-label',f.name);nodes.set(f,e);grid.append(e)}
+e.dataset.index=i;e.style.cssText='width:'+cardWidth+'px;height:'+(stride-14)+'px;top:'+Math.floor(i/columns)*stride+'px;inset-inline-start:'+i%columns*(cardWidth+14)+'px';
+if(fresh||force)e.innerHTML=card(f);queue(f)
+}}
+function updateOne(f){
+if(nodes.has(f)){nodes.get(f).innerHTML=card(f);nodes.get(f).setAttribute('aria-label',f.name)}
+if(pins.has(f)&&$('modal').open&&redraw)redraw();
+if(!refreshTimer)refreshTimer=setTimeout(()=>{refreshTimer=0;if(filter||mode||sort===2||search||category||weight||italic)refresh();else{stats=[0,0,0,0];errors=0;for(let a of fonts)if(a.error)errors++;else if(a.mask!==undefined)stats[a.mask]++;status();if(!$('filters').contains(document.activeElement))filters()}},200)
+}
+window.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()})},{passive:true});
+new ResizeObserver(resizeGrid).observe($('grid').parentNode);
+function unavailable(i,partial=false){
+let s=partial?t('Missing characters in this sample|بعض حروف النص ناقصة'):t('Unsupported language|اللغة غير مدعومة');
+return '<span class="na" title="'+s+'" aria-label="'+(i?'AR':'EN')+' — '+s+'">'+(i?'غير متاح · Not available':'Not available')+(partial?' ⚠ '+s:'')+'</span>'
+}
+function sample(f,i,str=$(i?'ar':'en').value,size=config.size){
+let valid=!!(f.mask&(1<<i)),safe=valid&&[...new Set(str)].every(f.has);
+return '<div class="sample" dir="'+(i?'rtl':'ltr')+'" lang="'+(i?'ar':'en')+'"><span class="tag">'+(i?'AR':'EN')+'</span>'+(safe?'<div style="font-family:'+f.alias+';font-size:'+size+'px;font-weight:'+config.weight+';font-style:'+(config.italic?'italic':'normal')+';letter-spacing:'+config.spacing+'px;line-height:'+config.height+';text-align:'+config.align+'">'+esc(str)+'</div>':unavailable(i,valid))+'</div>'
+}
+function rows(f,view=mode,size=config.size){
+if(f.error)return '<div class="sample">'+t('Cannot read this font. Try a different file.|تعذر قراءة الخط. جرّب ملفًا آخر.')+'</div>';
+if(!f.face)return '<div class="skeleton"></div>';
+return [0,1].map(i=>!view||view===i+1?sample(f,i,undefined,size):'').join('')
+}
+function badges(f){return ['EN','AR'].map((s,i)=>'<span class="badge '+(f.mask&(1<<i)?'on':'')+'">'+s+'</span>').join('')}
+function card(f){
+let id=':'+f.id;
+return '<div class="line"><button class="plain grow" dir="auto" title="'+esc(f.name)+'" data-act="detail'+id+'">'+esc(f.name)+'</button>'+badges(f)+'<button aria-label="'+t('Favorite|مفضلة')+'" aria-pressed="'+favorites.has(f.key)+'" data-act="star'+id+'">'+(favorites.has(f.key)?'♥':'♡')+'</button></div>'+(f.mask===0?'<button class="badge" data-act="detail'+id+'">'+t('Symbols / Other · View glyphs|رموز وأخرى · عرض الرموز')+'</button>':'')+'<div class="preview">'+rows(f)+'</div><footer>'+btn('compare'+id,compare.includes(f)?'✓':'+ '+t('Compare|قارن'),compare.includes(f)?'active':'')+roles.map((s,i)=>btn('role'+i+id,t(s),pair[i]===f?'active':'')).join('')+btn('copy'+id,t('Name|اسم'))+btn('css'+id,'CSS')+'</footer>'
+}
+function updateSamples(){for(let [f,e] of nodes)e.querySelector('.preview').innerHTML=rows(f)}
+function use(f){recent[f.key]=Date.now();save('recent',recent);if(sort===3){orderLen=-1;setTimeout(refresh,0)}}
+function selectPair(f,i){pair[i]=f;if(f)use(f);bar();render(true)}
+function focusCollection(){let y=$('grid').getBoundingClientRect().top-$('status').offsetHeight-$('status').previousElementSibling.offsetHeight-62;if(y<0)window.scrollBy(0,y)}
+function applyFilters(){focusCollection();if(mobile.matches)$('filters').hidden=true;refresh()}
+$('filters').hidden=mobile.matches;mobile.onchange=()=>{$('filters').hidden=mobile.matches};
+$('filterBtn').onclick=()=>$('filters').hidden=!$('filters').hidden;
+$('search').oninput=e=>{clearTimeout(window.searchTimer);window.searchTimer=setTimeout(()=>{search=e.target.value.toLowerCase().trim();applyFilters()},150)};
+$('sort').onchange=e=>{sort=+e.target.value;applyFilters()};
+$('fav').onclick=()=>{onlyFav=!onlyFav;applyFilters()};
+$('layout').onclick=()=>{list=!list;bar();resizeGrid()};
+$('theme').onclick=()=>{dark=!dark;save('dark',dark);paint()};
+$('locale').onclick=()=>{rtl=!rtl;save('rtl',rtl);translate()};
+$('en').value=sets[0][0];$('ar').value=sets[0][1];
+$('en').oninput=$('ar').oninput=()=>{custom=[$('en').value,$('ar').value];$('preset').value=4;updateSamples()};
+$('preset').onchange=e=>{[$('en').value,$('ar').value]=sets[e.target.value]||custom;updateSamples()};
+$('size').value=$('slider').value=config.size;
+$('size').onchange=$('slider').oninput=e=>{config.size=Math.min(200,Math.max(8,+e.target.value||8));$('size').value=$('slider').value=config.size;resizeGrid()};
+
+// Comparison, composition and detail dialogs
+let redraw=null,generation=0;
+function show(items,fn){pins=new Set(items.filter(Boolean));redraw=fn;fn();pins.forEach(queue)}
+$('close').onclick=()=>$('modal').close();
+$('modal').onclose=()=>{pins.clear();redraw=null;generation++;$('panel').replaceChildren()};
+$('compareBtn').onclick=()=>show(compare,()=>dialog(t('Compare|مقارنة'),compare.length?'<div id="compare">'+compare.map(f=>'<article><div class="line"><strong class="grow">'+esc(f.name)+'</strong>'+btn('remove:'+f.id,'✕')+'</div><div class="preview" style="height:55vh;flex:none">'+rows(f,0)+'</div></article>').join('')+'</div>':t('Choose Compare on up to four cards.|اضغط قارن على أربع بطاقات بحد أقصى.')));
+function pairing(){
+let choices=[['',t('Choose font|اختار خط')],...order.map(f=>[f.id,f.name])];
+let html='<div class="flex">'+btn('lang:0','English',lang===0?'active':'')+btn('lang:1','العربية',lang===1?'active':'')+btn('savepair',t('Export JSON ↓|تصدير JSON ↓'))+'</div><br><div class="flex">'+roles.map((s,i)=>'<label class="grow">'+t(s)+'<select style="display:block;width:100%" id="pick'+i+'">'+opts(choices,pair[i]?.id??'')+'</select></label>').join('')+'</div>';
+html+='<div class="mock" dir="'+(lang?'rtl':'ltr')+'">'+pair.map((f,i)=>!f?'':!f.face?'<p>'+esc(f.name)+(f.error?' ⚠':' …')+'</p>':'<div class="tag" style="color:inherit">'+t(roles[i])+' · '+esc(f.name)+(!(f.mask&(1<<lang))?' ⚠ '+t('Unsupported|غير مدعوم'):'')+'</div>'+sample(f,lang,[sets[1][lang],$(lang?'ar':'en').value,sets[2][lang]][i],[68,32,19][i])).join('')+'</div>';
+dialog(t('Type pairing|توليفة الخطوط'),html);
+roles.forEach((_,i)=>$('pick'+i).onchange=e=>{selectPair(e.target.value===''?null:fonts[+e.target.value],i);$('pairBtn').click()})
+}
+$('pairBtn').onclick=()=>show(pair,pairing);
+async function glyphGrid(f,i,token){
+let target=$('glyph'+i);if(!target)return;
+let ranges=i===0?[[32,126],[160,591],[0x1e00,0x1eff],[0x2c60,0x2c7f],[0xa720,0xa7ff],[0xab30,0xab6f],[0xfb00,0xfb06],[0xff21,0xff5a],[0x10780,0x107bf],[0x1df00,0x1dfff]]:i===1?[[0x600,0x6ff],[0x750,0x77f],[0x870,0x8ff],[0xfb50,0xfdff],[0xfe70,0xfefc],[0x10ec0,0x10eff],[0x1ee00,0x1eeff]]:[[0xe000,0xf8ff],[32,0xd7ff],[0xf900,0xffff],[0x1f000,0x1faff],[0xf0000,0xffffd],[0x100000,0x10fffd]];
+let chunk='',count=0,steps=0;
+for(let [a,b] of ranges)for(let cp=a;cp<=b;cp++){
+if(++steps%(f.table?400:80)===0){if(token!==generation)return;if(chunk)target.insertAdjacentHTML('beforeend',chunk);chunk='';await idle()}
+if(f.table&&!f.table(cp))continue;
+let c=String.fromCodePoint(cp);if(!f.has(c))continue;
+chunk+='<div><span style="font:34px '+f.alias+'">'+esc(c)+'</span><small>U+'+cp.toString(16).toUpperCase().padStart(4,'0')+'</small></div>';count++;
+if(i===2&&count>=512){target.insertAdjacentHTML('beforeend',chunk);return}
+}
+target.insertAdjacentHTML('beforeend',chunk||(!count?unavailable(i):''))
+}
+function detail(f){
+use(f);let values=[$('en').value,$('ar').value];
+show([f],()=>{
+let token=++generation,variants=fonts.filter(x=>x.family===f.family);
+let html='<div class="flex">'+badges(f)+btn('copy:'+f.id,t('Copy name|نسخ الاسم'))+btn('css:'+f.id,t('Copy CSS|نسخ CSS'))+'</div><hr><div class="flex">'+variants.map(x=>btn('detail:'+x.id,x.name+' · '+x.w+(x.it?' Italic':''),x===f?'active':'')).join('')+'</div><hr>';
+if(!f.face){dialog(f.name,html+rows(f));return}
+html+='<div class="flex">'+values.map((v,i)=>'<input class="grow" id="test'+i+'" aria-label="'+(i?'AR':'EN')+'" dir="'+(i?'rtl':'ltr')+'" value="'+esc(v)+'">').join('')+'</div><div id="tester" class="preview" style="margin-block:14px"></div>';
+let ids=f.mask?[0,1]:[0,1,2];
+for(let i of ids)html+='<h3>'+[t('Latin|لاتيني'),t('Arabic|عربي'),t('Symbols / Other|رموز وأخرى')][i]+'</h3>'+((i===2||f.mask&(1<<i))?'<div class="glyphs" id="glyph'+i+'"></div>':unavailable(i))+'<hr>';
+dialog(f.name,html);
+let test=()=>$('tester').innerHTML=values.map((v,i)=>sample(f,i,v,Math.max(64,config.size))).join('');
+values.forEach((v,i)=>$('test'+i).oninput=e=>{values[i]=e.target.value;test()});test();
+ids.forEach(i=>glyphGrid(f,i,token))
+})
+}
+$('styleBtn').onclick=()=>{
+let fields=[['weight','Weight|الوزن',Array.from({length:9},(_,i)=>100*(i+1))],['italic','Style|النمط',['Normal|عادي','Italic|مائل']],['spacing','Letter spacing (px)|تباعد الحروف',[-4,30,.1]],['height','Line height|ارتفاع السطر',[.8,4,.05]],['align','Align|محاذاة',['start|بداية','center|وسط','end|نهاية','justify|ضبط']],['fg','Text|النص'],['bg','Background|الخلفية']];
+dialog(t('Preview settings|ضبط المعاينة'),'<div id="controls">'+fields.map(([k,s,a])=>'<label>'+t(s)+(a&&a.length!==3?'<select id="opt'+k+'">'+opts(a.map((v,i)=>[k==='italic'?!!i:String(v).split('|')[0],t(String(v))]),config[k])+'</select>':'<input id="opt'+k+'" type="'+(a?'number" min="'+a[0]+'" max="'+a[1]+'" step="'+a[2]:'color')+'" value="'+config[k]+'">')+'</label>').join('')+'</div><hr><div class="flex">'+btn('paper:0',t('Light preview|خلفية فاتحة'))+btn('paper:1',t('Dark preview|خلفية داكنة'))+btn('done',t('Done|تم'),'primary')+'</div><p class="muted">'+t('Weight and italic can be simulated. Choose a specific face to see its native design.|قد يحاكي المتصفح الوزن والميل. اختار نسخة الخط المطلوبة لمعاينة تصميمها الأصلي.')+'</p>');
+fields.forEach(([k,s,a])=>$('opt'+k).oninput=e=>{let v=e.target.value;if(!v||!e.target.validity.valid)return;config[k]=k==='italic'?v==='true':typeof config[k]==='number'?+v:v;paint();resizeGrid()})
+};
+async function copyText(value){
+try{await navigator.clipboard.writeText(value)}catch{
+let tmp=document.createElement('textarea');tmp.value=value;($('modal').open?$('modal'):document.body).append(tmp);tmp.select();let ok=false;try{ok=document.execCommand('copy')}catch{}tmp.remove();if(!ok){dialog(t('Copy manually|انسخ يدويًا'),'<pre>'+esc(value)+'</pre>');return}}
+toast(t('Copied|تم النسخ'))
+}
+$('source').onclick=()=>dialog('index.html',btn('sourcecopy',t('Copy complete HTML|نسخ الكود بالكامل'))+btn('markdown',t('Copy as one code block|نسخ ككتلة كود واحدة'))+'<pre><code>'+esc(original)+'</code></pre>');
+function exportList(isPair){
+let chosen=isPair?pair:[...favorites].map(k=>byKey.get(k)),data=[];
+if(!isPair&&chosen.some(x=>!x)){toast(t('Load device fonts first|حمّل خطوط الجهاز الأول'));return}
+for(let [i,f] of chosen.entries())if(f){
+if(f.mask===undefined){toast(t('Analyze all fonts first or check unreadable files.|افحص كل الخطوط الأول وراجع الملفات غير المقروءة.'));return}
+data.push({role:isPair?roles[i].split('|')[0]:undefined,name:f.name,family:f.family,English:!!(f.mask&1),Arabic:!!(f.mask&2)})}
+if(!data.length){toast(t('Select fonts first|اختار خطوط الأول'));return}
+let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));link.download=isPair?'pairing.json':'favorites.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+// Event delegation and keyboard navigation
+document.addEventListener('click',e=>{
+let action=e.target.closest('[data-act]')?.dataset.act;if(!action)return;
+let [a,k]=action.split(':'),i=+k,f=fonts[i];
+switch(a){
+case 'add':$('files').click();break;
+case 'hide':$('filters').hidden=true;break;
+case 'view':mode=i;filter=0;applyFilters();break;
+case 'filter':filter=i;mode=0;applyFilters();break;
+case 'reset':clearTimeout(window.searchTimer);search=$('search').value='';category=mode=weight=filter=0;italic=onlyFav=false;applyFilters();break;
+case 'star':if(favorites.has(f.key))favorites.delete(f.key);else favorites.add(f.key);save('stars',[...favorites]);refresh();break;
+case 'compare':if(compare.includes(f))compare=compare.filter(x=>x!==f);else if(compare.length<4){compare.push(f);use(f)}else toast(t('Four fonts maximum|الحد الأقصى أربع خطوط'));bar();render(true);break;
+case 'remove':compare=compare.filter(x=>x!==f);bar();render(true);$('compareBtn').click();break;
+case 'role0':case 'role1':case 'role2':selectPair(f,+a.at(-1));toast(t('Added to pairing|اتضاف للتوليفة'));break;
+case 'detail':detail(f);break;
+case 'lang':lang=i;pairing();break;
+case 'css':case 'copy':use(f);copyText(a==='copy'?f.name:'font-family: '+JSON.stringify(f.family)+', '+(f.cats.includes(5)?'monospace':f.cats.includes(1)?'serif':'sans-serif')+';');break;
+case 'markdown':copyText('```html\n'+original+'\n```');break;
+case 'sourcecopy':copyText(original);break;
+case 'export':case 'savepair':exportList(a==='savepair');break;
+case 'paper':config.bg=i?'#181820':'#ffffff';config.fg=i?'#ffffff':'#191921';paint();$('optfg').value=config.fg;$('optbg').value=config.bg;break;
+case 'done':$('modal').close();break;
+}
+});
+document.addEventListener('keydown',e=>{
+if($('modal').open)return;
+if(e.key==='Escape'&&mobile.matches)$('filters').hidden=true;
+if(e.target.matches('input,select,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;
+if(e.key==='/'){e.preventDefault();$('search').focus();return}
+let node=e.target.closest('.card');if(!node)return;let i=+node.dataset.index;
+if(e.key==='Enter'&&node===e.target){detail(results[i]);return}
+let delta={ArrowDown:columns,ArrowUp:-columns,ArrowLeft:rtl?1:-1,ArrowRight:rtl?-1:1}[e.key];
+if(!delta||!results[i+delta])return;e.preventDefault();i+=delta;
+let y=$('grid').getBoundingClientRect().top+Math.floor(i/columns)*stride;
+if(y<document.querySelector('nav').offsetHeight||y+stride>innerHeight)window.scrollBy(0,y-document.querySelector('nav').offsetHeight-10);
+render();nodes.get(results[i])?.focus({preventScroll:true})
+});
+translate();const boot=restore();
+</script>
+</body>
+</html>
